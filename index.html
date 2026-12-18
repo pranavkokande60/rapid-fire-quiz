@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rapid Fire — Timed Trivia Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Masthead -->
+    <header class="masthead">
+      <div class="masthead-left">
+        <button type="button" id="brandHomeBtn" class="brand-btn" title="Return to setup">
+          <span class="brand-mark">RF</span>
+          <span class="brand-title">Rapid Fire</span>
+        </button>
+        <span class="masthead-divider" aria-hidden="true">/</span>
+        <span class="masthead-subtitle">Timed Trivia Desk</span>
+      </div>
+
+      <div class="masthead-actions">
+        <button type="button" id="soundToggleBtn" class="icon-pill" aria-pressed="false" title="Toggle sound effects (M)">
+          <span class="pill-dot" id="soundDot"></span>
+          <span id="soundLabel">Sound On</span>
+        </button>
+        <button type="button" id="statsOpenBtn" class="icon-pill" title="View records and history">
+          <span>Records</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Stage -->
+    <main class="stage">
+      <!-- VIEW 1: SETUP -->
+      <section id="setupView" class="view is-active" aria-labelledby="setupHeading">
+        <div class="setup-header">
+          <p class="eyebrow">Edition No. 03 — Five Decks, Three Clocks</p>
+          <h1 id="setupHeading" class="hero-title">
+            Ten questions. A ticking clock.<br />
+            <em>No second guesses.</em>
+          </h1>
+          <p class="hero-lead">
+            Pick a deck and a clock format. Fast answers earn a speed bonus; consecutive hits build your multiplier.
+          </p>
+        </div>
+
+        <div class="setup-grid">
+          <!-- Category Selection -->
+          <div class="panel">
+            <div class="panel-head">
+              <span class="panel-index">01</span>
+              <h2 class="panel-title">Choose a Deck</h2>
+            </div>
+            <div id="categoryGrid" class="choice-grid category-grid" role="radiogroup" aria-label="Quiz Category">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Mode Selection -->
+          <div class="panel">
+            <div class="panel-head">
+              <span class="panel-index">02</span>
+              <h2 class="panel-title">Select Clock Mode</h2>
+            </div>
+            <div id="modeGrid" class="choice-grid mode-grid" role="radiogroup" aria-label="Game Mode">
+              <!-- Populated by JS -->
+            </div>
+
+            <div class="setup-record-bar">
+              <div>
+                <span class="record-label">Best for this combo</span>
+                <strong id="comboHighScore" class="record-value">0 pts</strong>
+              </div>
+              <button type="button" id="startQuizBtn" class="btn-primary">
+                <span>Start Round</span>
+                <kbd class="kbd-inline">Enter</kbd>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <footer class="setup-footnote">
+          <span>Keyboard: <kbd>1</kbd>–<kbd>4</kbd> answer</span>
+          <span><kbd>Enter</kbd> next / start</span>
+          <span><kbd>M</kbd> mute</span>
+        </footer>
+      </section>
+
+      <!-- VIEW 2: QUIZ -->
+      <section id="quizView" class="view" aria-live="polite">
+        <div class="telemetry-bar">
+          <div class="telemetry-group">
+            <div class="telemetry-cell">
+              <span class="telemetry-label">Question</span>
+              <strong id="questionCounter" class="telemetry-val mono">01 / 10</strong>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label">Score</span>
+              <strong id="liveScore" class="telemetry-val mono">0</strong>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label">Streak</span>
+              <strong id="liveStreak" class="telemetry-val mono">0 (1×)</strong>
+            </div>
+          </div>
+
+          <div class="timer-block">
+            <div class="timer-readout">
+              <span class="telemetry-label" id="timerModeLabel">Question Clock</span>
+              <strong id="timerDisplay" class="timer-digits mono">00:15</strong>
+            </div>
+            <div class="timer-track" aria-hidden="true">
+              <div id="timerFill" class="timer-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <article class="question-card" id="questionCard">
+          <div class="question-meta">
+            <span id="questionCategoryTag" class="meta-tag">Coding</span>
+            <span id="questionDifficultyTag" class="meta-diff">Medium</span>
+          </div>
+
+          <h2 id="questionText" class="question-text">Loading question…</h2>
+
+          <div id="optionsList" class="options-list" role="group" aria-label="Answer choices">
+            <!-- Populated by JS -->
+          </div>
+
+          <div id="feedbackStrip" class="feedback-strip" hidden>
+            <div class="feedback-copy">
+              <strong id="feedbackVerdict" class="feedback-verdict">Correct</strong>
+              <p id="feedbackExplanation" class="feedback-explanation"></p>
+            </div>
+            <button type="button" id="nextQuestionBtn" class="btn-secondary">
+              <span>Next</span>
+              <kbd class="kbd-inline">Enter</kbd>
+            </button>
+          </div>
+        </article>
+
+        <div class="lifelines-bar">
+          <div class="lifelines-group">
+            <span class="lifelines-label">Tactical Lifelines:</span>
+            <button type="button" id="lifelineFiftyBtn" class="btn-lifeline" title="Remove two wrong options (F)">
+              <span>50 / 50</span>
+              <span class="lifeline-count" id="fiftyCount">1 left</span>
+            </button>
+            <button type="button" id="lifelineTimeBtn" class="btn-lifeline" title="Add 10 seconds to the clock (T)">
+              <span>+10s Clock</span>
+              <span class="lifeline-count" id="timeCount">1 left</span>
+            </button>
+          </div>
+
+          <button type="button" id="quitRoundBtn" class="btn-ghost">End Round</button>
+        </div>
+      </section>
+
+      <!-- VIEW 3: RESULTS -->
+      <section id="resultsView" class="view" aria-labelledby="resultsHeading">
+        <div class="results-banner">
+          <div>
+            <p id="resultsEyebrow" class="eyebrow">Round Complete</p>
+            <h1 id="resultsHeading" class="results-title">Final Scorecard</h1>
+          </div>
+          <div id="newRecordBadge" class="new-record-badge" hidden>New High Score</div>
+        </div>
+
+        <div class="scorecard-grid">
+          <div class="scorecard-stat scorecard-stat--hero">
+            <span class="stat-label">Total Score</span>
+            <strong id="finalScore" class="stat-value mono">0</strong>
+            <span id="finalBestNote" class="stat-sub">Best: 0</span>
+          </div>
+          <div class="scorecard-stat">
+            <span class="stat-label">Accuracy</span>
+            <strong id="finalAccuracy" class="stat-value mono">0%</strong>
+            <span id="finalCorrectCount" class="stat-sub">0 / 10 correct</span>
+          </div>
+          <div class="scorecard-stat">
+            <span class="stat-label">Best Streak</span>
+            <strong id="finalStreak" class="stat-value mono">0</strong>
+            <span class="stat-sub">Consecutive hits</span>
+          </div>
+          <div class="scorecard-stat">
+            <span class="stat-label">Avg. Pace</span>
+            <strong id="finalAvgTime" class="stat-value mono">0.0s</strong>
+            <span class="stat-sub">Per question</span>
+          </div>
+        </div>
+
+        <div class="results-actions">
+          <button type="button" id="playAgainBtn" class="btn-primary">
+            <span>Play Again</span>
+            <kbd class="kbd-inline">R</kbd>
+          </button>
+          <button type="button" id="changeSetupBtn" class="btn-secondary">
+            <span>Change Deck / Mode</span>
+          </button>
+        </div>
+
+        <section class="review-section" aria-labelledby="reviewHeading">
+          <div class="review-head">
+            <h2 id="reviewHeading" class="panel-title">Question Breakdown</h2>
+            <span id="reviewSummary" class="mono muted-text"></span>
+          </div>
+          <div id="reviewList" class="review-list">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- Records / History Modal -->
+  <div id="statsModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="statsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">Browser Storage</p>
+          <h2 id="statsModalTitle" class="modal-title">Personal Records</h2>
+        </div>
+        <button type="button" id="statsCloseBtn" class="btn-ghost" aria-label="Close records">Close</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="lifetime-strip">
+          <div>
+            <span class="stat-label">Rounds Played</span>
+            <strong id="lifetimeRounds" class="mono">0</strong>
+          </div>
+          <div>
+            <span class="stat-label">Overall Accuracy</span>
+            <strong id="lifetimeAccuracy" class="mono">0%</strong>
+          </div>
+          <div>
+            <span class="stat-label">All-Time Streak</span>
+            <strong id="lifetimeStreak" class="mono">0</strong>
+          </div>
+        </div>
+
+        <h3 class="modal-section-title">Recent Rounds</h3>
+        <div id="historyList" class="history-list">
+          <p class="muted-text">No completed rounds yet.</p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="resetStatsBtn" class="btn-danger-ghost">Clear Saved Records</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
